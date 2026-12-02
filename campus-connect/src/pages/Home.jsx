@@ -33,8 +33,13 @@ export default function Home() {
   }
 
   if (loading) {
-    return <main className='container'><p>Loading events...</p></main>;
+    return (
+      <main className='container'>
+        <div className='empty-state'>Loading campus drops...</div>
+      </main>
+    );
   }
+
   if (error) {
     return (
       <main className='container'>
@@ -45,24 +50,29 @@ export default function Home() {
 
   return (
     <main className='container'>
-      <h1>CampusConnect</h1>
-      <p className='muted'>Discover and RSVP to campus events</p>
+      <section className='hero'>
+        <span className='kicker'>LIVE CAMPUS FEED // SEASON 26</span>
+        <h1>WHAT IS HAPPENING ON CAMPUS.</h1>
+        <p className='hero-sub'>
+          Zero FOMO. Track club drops, check live seat counts, and lock your spot in one click.
+        </p>
+      </section>
 
       <section className='stats'>
-        <StatCard label='Total events' value={events.length} />
-        <StatCard label='Showing' value={filtered.length} />
-        <StatCard label='My RSVPs' value={registeredIds.length} />
+        <StatCard label='Total drops' value={events.length} />
+        <StatCard label='On your radar' value={filtered.length} />
+        <StatCard label='Spots locked' value={registeredIds.length} />
       </section>
 
       <section className='controls'>
         <input
           type='text'
-          placeholder='Search events...'
+          placeholder='Search events by title...'
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           aria-label='Search events'
         />
-        <div>
+        <div className='chips'>
           {categories.map((c) => (
             <button
               key={c}
@@ -76,7 +86,7 @@ export default function Home() {
       </section>
 
       {filtered.length === 0 ? (
-        <p>No events found.</p>
+        <div className='empty-state'>Nothing matches that filter right now.</div>
       ) : (
         <section className='grid'>
           {filtered.map((e) => (

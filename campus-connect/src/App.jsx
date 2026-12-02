@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Link } from 'react-router-dom';
+import { Routes, Route, NavLink, Link } from 'react-router-dom';
 import Home from './pages/Home';
 import Predict from './pages/Predict';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -16,24 +16,38 @@ export default function App() {
 
   return (
     <>
-      <nav className='nav'>
-        <Link to='/'>Home</Link>
-        <Link to='/predict'>Placement Predictor</Link>
-        {user && user.role === 'admin' && <Link to='/create'>Create Event</Link>}
-        <span className='spacer' />
-        {user ? (
-          <>
-            <span>Hi, {user.name} ({user.role})</span>
-            <button className='link-button' onClick={logout}>Logout</button>
-          </>
-        ) : (
-          <>
-            <Link to='/login'>Login</Link>
-            <Link to='/register'>Register</Link>
-          </>
-        )}
-      </nav>
-      <Suspense fallback={<main className='container'><p>Loading page...</p></main>}>
+      <div className='nav-wrap'>
+        <nav className='nav'>
+          <Link to='/' className='brand'>CAMPUS//CONNECT</Link>
+          <NavLink to='/' end className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+            Events
+          </NavLink>
+          <NavLink to='/predict' className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+            Predictor
+          </NavLink>
+          {user && user.role === 'admin' && (
+            <NavLink to='/create' className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+              Create Event
+            </NavLink>
+          )}
+          <span className='spacer' />
+          {user ? (
+            <>
+              <span className='user-pill'>@{user.name} / {user.role}</span>
+              <button className='link-button' onClick={logout}>Logout</button>
+            </>
+          ) : (
+            <>
+              <NavLink to='/login' className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                Login
+              </NavLink>
+              <Link to='/register' className='nav-cta'>Sign up</Link>
+            </>
+          )}
+        </nav>
+      </div>
+
+      <Suspense fallback={<main className='container'><p className='muted'>Loading view...</p></main>}>
         <Routes>
           <Route path='/' element={<Home />} />
           <Route path='/events/:id' element={<EventDetails />} />
@@ -48,7 +62,7 @@ export default function App() {
           <Route path='/login' element={<Login />} />
           <Route path='/register' element={<Register />} />
           <Route path='/predict' element={<Predict />} />
-          <Route path='*' element={<main className='container'><p>Page not found</p></main>} />
+          <Route path='*' element={<main className='container'><div className='empty-state'>404 — Page not found</div></main>} />
         </Routes>
       </Suspense>
     </>

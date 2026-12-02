@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
@@ -14,7 +13,6 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     setError('');
     setSaving(true);
 
@@ -28,37 +26,41 @@ export default function Login() {
   };
 
   return (
-    <main className="container">
-      <h1>Login</h1>
+    <main className='container'>
+      <div className='page-header'>
+        <span className='kicker'>MEMBER ACCESS</span>
+        <h1>LOG IN</h1>
+      </div>
 
-      <form className="form" onSubmit={handleSubmit}>
+      <div className='form-shell'>
+        <form className='form' onSubmit={handleSubmit}>
+          <label>Email
+            <input
+              type='email'
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
 
-        <label>Email</label>
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+          <label>Password
+            <input
+              type='password'
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
 
-        <label>Password</label>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+          {error && <p className='error'>{error}</p>}
 
-        {error && <p className="error">{error}</p>}
+          <button type='submit' disabled={saving}>
+            {saving ? 'Signing in...' : 'Log in'}
+          </button>
 
-        <button type="submit" disabled={saving}>
-          {saving ? 'Logging in...' : 'Login'}
-        </button>
-
-        <p>
-          New here? <Link to="/register">Create an account</Link>
-        </p>
-
-      </form>
+          <p className='muted'>
+            New here? <Link to='/register'>Create an account</Link>
+          </p>
+        </form>
+      </div>
     </main>
   );
 }
-

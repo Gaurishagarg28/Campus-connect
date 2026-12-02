@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getEvent, deleteEvent } from '../api';
@@ -44,33 +43,47 @@ export default function EventDetails() {
     }
   };
 
-  // Show loading
-  if (loading) return <p>Loading...</p>;
+  if (loading) {
+    return <main className='container'><div className='empty-state'>Loading event...</div></main>;
+  }
 
-  // Show error
-  if (error) return <p className="error">{error}</p>;
+  if (error) {
+    return <main className='container'><p className='error'>{error}</p></main>;
+  }
 
   return (
-    <main className="container">
+    <main className='container'>
+      <Link to='/' className='back-pill'>BACK TO EVENTS</Link>
 
-      <Link to="/">Back to events</Link>
-
-      <article className="card details">
-
-        <span className="badge">{event.category}</span>
+      <article className='card details'>
+        <div className='card-top'>
+          <span className='badge' data-cat={event.category}>{event.category}</span>
+          <span className='mono-meta'>EVENT #{event.id}</span>
+        </div>
 
         <h1>{event.title}</h1>
+        <p className='muted'>Organised by {event.club}</p>
 
-        <p>Organised by {event.club}</p>
-        <p>Date: {event.date}</p>
-        <p>Seats: {event.registered} of {event.seats} taken</p>
+        <div className='detail-grid'>
+          <div className='detail-item'>
+            <span className='detail-label'>Date</span>
+            <strong>{event.date}</strong>
+          </div>
+          <div className='detail-item'>
+            <span className='detail-label'>Registered</span>
+            <strong>{event.registered}</strong>
+          </div>
+          <div className='detail-item'>
+            <span className='detail-label'>Capacity</span>
+            <strong>{event.seats}</strong>
+          </div>
+        </div>
 
         {user?.role === 'admin' && (
           <button onClick={handleDelete}>
             Delete Event
           </button>
         )}
-
       </article>
     </main>
   );

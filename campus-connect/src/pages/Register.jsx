@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
@@ -28,42 +27,48 @@ export default function Register() {
   };
 
   return (
-    <main className="container">
-      <h1>Create Account</h1>
+    <main className='container'>
+      <div className='page-header'>
+        <span className='kicker'>NEW ACCOUNT</span>
+        <h1>JOIN CAMPUSCONNECT</h1>
+      </div>
 
-      <form className="form" onSubmit={handleSubmit}>
+      <div className='form-shell'>
+        <form className='form' onSubmit={handleSubmit}>
+          <label>Name
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
 
-        <label>Name</label>
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
+          <label>Email
+            <input
+              type='email'
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
 
-        <label>Email</label>
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+          <label>Password (at least 8 characters)
+            <input
+              type='password'
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
 
-        <label>Password (at least 8 characters)</label>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+          {error && <p className='error'>{error}</p>}
 
-        {error && <p className="error">{error}</p>}
+          <button type='submit' disabled={saving}>
+            {saving ? 'Creating...' : 'Create account'}
+          </button>
 
-        <button type="submit" disabled={saving}>
-          {saving ? 'Creating...' : 'Register'}
-        </button>
-
-        <p>
-          Already have an account? <Link to="/login">Login</Link>
-        </p>
-
-      </form>
+          <p className='muted'>
+            Already have an account? <Link to='/login'>Log in</Link>
+          </p>
+        </form>
+      </div>
     </main>
   );
 }

@@ -1,4 +1,4 @@
-# CampusConnect Monorepo
+# CampusConnect
 
 Full-stack CampusConnect application with React frontend, Express + PostgreSQL API, Redis, and FastAPI ML Placement Predictor.
 

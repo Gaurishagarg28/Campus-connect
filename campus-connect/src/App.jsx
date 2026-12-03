@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { Routes, Route, NavLink, Link } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Routes, Route, NavLink, Link, useLocation } from 'react-router-dom';
 import Home from './pages/Home';
 import Predict from './pages/Predict';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -11,8 +11,28 @@ const CreateEvent = lazy(() => import('./pages/CreateEvent'));
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 
+const MARQUEE_ITEMS = [
+  'CAMPUS//CONNECT',
+  'LIVE EVENT DROPS',
+  'ML PLACEMENT SANDBOX',
+  'ZERO FOMO',
+  'INSTANT RSVP',
+  'SEASON 26',
+];
+
 export default function App() {
   const { user, logout } = useAuth();
+  const location = useLocation();
+  const [theme, setTheme] = useState(() => localStorage.getItem('campus_theme') || 'light');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('campus_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  };
 
   return (
     <>
@@ -31,6 +51,9 @@ export default function App() {
             </NavLink>
           )}
           <span className='spacer' />
+          <button type='button' className='theme-toggle' onClick={toggleTheme}>
+            {theme === 'light' ? 'VOID MODE' : 'PAPER MODE'}
+          </button>
           {user ? (
             <>
               <span className='user-pill'>@{user.name} / {user.role}</span>
@@ -45,25 +68,35 @@ export default function App() {
             </>
           )}
         </nav>
+
+        <div className='marquee-bar' aria-hidden='true'>
+          <div className='marquee-track'>
+            {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
+              <span key={i} className='marquee-item'>{item} //</span>
+            ))}
+          </div>
+        </div>
       </div>
 
-      <Suspense fallback={<main className='container'><p className='muted'>Loading view...</p></main>}>
-        <Routes>
-          <Route path='/' element={<Home />} />
-          <Route path='/events/:id' element={<EventDetails />} />
-          <Route
-            path='/create'
-            element={
-              <ProtectedRoute role='admin'>
-                <CreateEvent />
-              </ProtectedRoute>
-            }
-          />
-          <Route path='/login' element={<Login />} />
-          <Route path='/register' element={<Register />} />
-          <Route path='/predict' element={<Predict />} />
-          <Route path='*' element={<main className='container'><div className='empty-state'>404 — Page not found</div></main>} />
-        </Routes>
+      <Suspense fallback={<main className='container'><div className='empty-state'>Loading view...</div></main>}>
+        <div key={location.pathname} className='page-transition'>
+          <Routes>
+            <Route path='/' element={<Home />} />
+            <Route path='/events/:id' element={<EventDetails />} />
+            <Route
+              path='/create'
+              element={
+                <ProtectedRoute role='admin'>
+                  <CreateEvent />
+                </ProtectedRoute>
+              }
+            />
+            <Route path='/login' element={<Login />} />
+            <Route path='/register' element={<Register />} />
+            <Route path='/predict' element={<Predict />} />
+            <Route path='*' element={<main className='container'><div className='empty-state'>404 — Page not found</div></main>} />
+          </Routes>
+        </div>
       </Suspense>
     </>
   );

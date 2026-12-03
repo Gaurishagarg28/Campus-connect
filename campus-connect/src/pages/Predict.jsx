@@ -1,8 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 const ML_URL = import.meta.env.VITE_ML_URL || 'http://localhost:8000';
 
 const emptyForm = { cgpa: '8.2', internships: '2', projects: '4', coding_score: '75' };
+
+const PRESETS = [
+  { label: 'Top Performer', values: { cgpa: '9.4', internships: '3', projects: '6', coding_score: '92' } },
+  { label: 'Balanced', values: { cgpa: '8.2', internships: '2', projects: '4', coding_score: '75' } },
+  { label: 'Early Stage', values: { cgpa: '6.1', internships: '0', projects: '1', coding_score: '38' } },
+];
 
 // FastAPI sends validation errors as { detail: [ { loc: ['body', 'cgpa'], msg: '...' } ] }
 function readError(data) {
@@ -17,17 +23,45 @@ function readError(data) {
 export default function Predict() {
   const [form, setForm] = useState(emptyForm);
   const [result, setResult] = useState(null);
+  const [displayPercent, setDisplayPercent] = useState(0);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const percent = result ? Math.round(result.placed_probability * 100) : 0;
+
+  useEffect(() => {
+    if (!result) return;
+    let frameId;
+    const duration = 550;
+    const startTime = performance.now();
+
+    const step = (now) => {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplayPercent(Math.round(percent * eased));
+      if (progress < 1) {
+        frameId = requestAnimationFrame(step);
+      }
+    };
+
+    frameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frameId);
+  }, [result, percent]);
+
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
+  }
+
+  function applyPreset(values) {
+    setForm(values);
+    setError('');
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
     setResult(null);
+    setDisplayPercent(0);
     if (Object.values(form).some((v) => v === '')) {
       setError('Please fill every field');
       return;
@@ -58,8 +92,6 @@ export default function Predict() {
     }
   }
 
-  const percent = result ? Math.round(result.placed_probability * 100) : 0;
-
   return (
     <main className='container'>
       <div className='page-header'>
@@ -70,10 +102,35 @@ export default function Predict() {
         </p>
       </div>
 
+      <div className='preset-row'>
+        {PRESETS.map((p) => (
+          <button
+            key={p.label}
+            type='button'
+            className='preset-chip'
+            onClick={() => applyPreset(p.values)}
+          >
+            Preset: {p.label}
+          </button>
+        ))}
+      </div>
+
       <section className='predict-grid'>
         <form className='form' onSubmit={handleSubmit}>
           <label>
-            CGPA (0 to 10)
+            <span className='label-row'>
+              <span>CGPA (0 to 10)</span>
+              <span className='label-val'>{form.cgpa || '0'}</span>
+            </span>
+            <input
+              type='range'
+              min='0'
+              max='10'
+              step='0.1'
+              name='cgpa'
+              value={form.cgpa || 0}
+              onChange={handleChange}
+            />
             <input
               type='number'
               step='0.1'
@@ -83,7 +140,19 @@ export default function Predict() {
             />
           </label>
           <label>
-            Internships (whole number)
+            <span className='label-row'>
+              <span>Internships (0 to 10)</span>
+              <span className='label-val'>{form.internships || '0'}</span>
+            </span>
+            <input
+              type='range'
+              min='0'
+              max='10'
+              step='1'
+              name='internships'
+              value={form.internships || 0}
+              onChange={handleChange}
+            />
             <input
               type='number'
               name='internships'
@@ -92,7 +161,19 @@ export default function Predict() {
             />
           </label>
           <label>
-            Projects (whole number)
+            <span className='label-row'>
+              <span>Projects (0 to 20)</span>
+              <span className='label-val'>{form.projects || '0'}</span>
+            </span>
+            <input
+              type='range'
+              min='0'
+              max='20'
+              step='1'
+              name='projects'
+              value={form.projects || 0}
+              onChange={handleChange}
+            />
             <input
               type='number'
               name='projects'
@@ -101,7 +182,19 @@ export default function Predict() {
             />
           </label>
           <label>
-            Coding score (0 to 100)
+            <span className='label-row'>
+              <span>Coding score (0 to 100)</span>
+              <span className='label-val'>{form.coding_score || '0'}</span>
+            </span>
+            <input
+              type='range'
+              min='0'
+              max='100'
+              step='1'
+              name='coding_score'
+              value={form.coding_score || 0}
+              onChange={handleChange}
+            />
             <input
               type='number'
               name='coding_score'
@@ -116,13 +209,19 @@ export default function Predict() {
         </form>
 
         {result ? (
-          <article className='result'>
+          <article key={`${result.placed_probability}-${result.model_version}`} className='result'>
             <span className={result.label === 'likely' ? 'verdict-pill' : 'verdict-pill unlikely'}>
               VERDICT // {result.label}
             </span>
-            <div className='score-readout'>{percent}%</div>
+            <div className='score-readout'>{displayPercent}%</div>
             <div className='bar'>
-              <div className='bar-fill' style={{ width: `${percent}%` }} />
+              <div className='bar-fill' style={{ width: `${displayPercent}%` }} />
+            </div>
+            <div className='pill-strip'>
+              <span className='mini-tag'>CGPA {form.cgpa}</span>
+              <span className='mini-tag'>{form.internships} INTERNSHIPS</span>
+              <span className='mini-tag'>{form.projects} PROJECTS</span>
+              <span className='mini-tag'>CODE {form.coding_score}</span>
             </div>
             <p className='mono-meta'>ANSWERED BY MODEL // {result.model_version}</p>
           </article>
@@ -131,9 +230,12 @@ export default function Predict() {
             <span className='verdict-pill'>STANDBY</span>
             <h2>READY TO SCORE</h2>
             <p className='muted'>
-              Adjust your numbers on the left and hit Run prediction to see how the FastAPI model scores the profile.
+              Pick a preset above or dial the sliders on the left, then hit Run prediction to see how the FastAPI model scores the profile.
             </p>
-            <p className='mono-meta'>ENDPOINT // POST /predict</p>
+            <div className='pill-strip'>
+              <span className='mini-tag'>POST /predict</span>
+              <span className='mini-tag'>LIVE FASTAPI</span>
+            </div>
           </article>
         )}
       </section>

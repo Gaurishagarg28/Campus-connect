@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
 
-export default function EventCard({ event, isRegistered, onToggle }) {
+export default function EventCard({ event, isRegistered, onToggle, index = 0 }) {
   const taken = event.registered + (isRegistered ? 1 : 0);
   const seatsLeft = Math.max(0, event.seats - taken);
   const fillPercent = Math.min(100, Math.round((taken / Math.max(1, event.seats)) * 100));
 
   return (
-    <article className='card'>
+    <article className='card' style={{ '--i': index }}>
       <div className='card-top'>
         <span className='badge' data-cat={event.category}>{event.category}</span>
         <span className='mono-meta'>{event.date}</span>
